@@ -1,0 +1,92 @@
+@baseUrl = http://localhost:8080
+
+### Catàleg públic — 200, sense credencials
+GET {{baseUrl}}/api/v1/courses
+
+### Detall públic — 200
+GET {{baseUrl}}/api/v1/courses/1
+
+### Llista privada paginada — 200
+GET {{baseUrl}}/api/v1/students?page=0&size=2&sort=age,desc
+Authorization: Basic lector lector123
+
+### Cerca privada — 200
+GET {{baseUrl}}/api/v1/students/search?name=a&page=0&size=2&sort=name,asc
+Authorization: Basic lector lector123
+
+### Detall amb DTO — 200
+GET {{baseUrl}}/api/v1/students/1
+Authorization: Basic lector lector123
+
+### Crear estudiant — 201 i capçalera Location (anota l'id retornat)
+POST {{baseUrl}}/api/v1/students
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"Joana","age":20,"courseId":1}
+###{} ###salten dos errors de validació
+
+### Actualitzar estudiant existent — 200
+PUT {{baseUrl}}/api/v1/students/1
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"Alice actualitzada","age":21,"courseId":2}
+
+### Deixar sense curs — 200; courseId i courseName són null
+PUT {{baseUrl}}/api/v1/students/1
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"Alice actualitzada","age":21,"courseId":null}
+
+### Crear curs — 201 i Location (anota l'id retornat)
+POST {{baseUrl}}/api/v1/courses
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"Química"}
+
+### Actualitzar curs — 200
+PUT {{baseUrl}}/api/v1/courses/3
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"Història contemporània"}
+
+### Nom i edat invàlids — 400 i fieldErrors
+POST {{baseUrl}}/api/v1/students
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"","age":-5}
+
+### JSON mal format — 400
+POST {{baseUrl}}/api/v1/students
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":
+
+### Identificador inexistent amb permisos — 404
+GET {{baseUrl}}/api/v1/students/99999
+Authorization: Basic lector lector123
+
+### Curs inexistent en una alta — 404
+POST {{baseUrl}}/api/v1/students
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"Joana","age":20,"courseId":99999}
+
+### Eliminar estudiant existent — 204; repetir dona 404
+DELETE {{baseUrl}}/api/v1/students/2
+Authorization: Basic admin admin123
+
+### Document OpenAPI públic — 200
+GET {{baseUrl}}/v3/api-docs
+
+### Eliminar curs — 204. La cascada històrica elimina també els seus estudiants.
+# Executa al final; reinicia l'aplicació per recuperar totes les dades de mostra.
+DELETE {{baseUrl}}/api/v1/courses/3
+Authorization: Basic admin admin123
