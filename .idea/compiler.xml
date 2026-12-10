@@ -10,6 +10,7 @@
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="unitat2_2627" target="25" />
       <module name="unitat3_2627_base" target="25" />
     </bytecodeTargetLevel>
   </component>
