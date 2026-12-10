@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:8080
+
+### 1. Recurs públic — 200
+GET {{baseUrl}}/api/v1/courses
+
+### 2. Recurs privat sense credencials — 401 i WWW-Authenticate
+GET {{baseUrl}}/api/v1/private/me
+
+### 3. Contrasenya incorrecta — 401
+GET {{baseUrl}}/api/v1/private/me
+Authorization: Basic lector incorrecta
+
+### 4. Identitat vàlida — 200, lector i ROLE_LECTOR; cap contrasenya
+# PAUSA DOCENT — Abans d'executar: «Després d'aquesta petició vàlida,
+# la petició 9, sense Authorization, funcionarà?». Fer la predicció i executar 4 → 9.
+# Comparar les capçaleres enviades: el client no ha d'afegir credencials automàtiques.
+# Si en reutilitza, fer la comprovació amb dues ordres curl independents:
+# curl -i -u lector:lector123 http://localhost:8080/api/v1/private/me
+# curl -i http://localhost:8080/api/v1/private/me
+GET {{baseUrl}}/api/v1/private/me
+Authorization: Basic lector lector123
+
+### 5. Lectura privada autoritzada — 200
+GET {{baseUrl}}/api/v1/students
+Authorization: Basic lector lector123
+
+### 6. Usuari identificat però sense permís d'escriptura — 403
+POST {{baseUrl}}/api/v1/courses
+Authorization: Basic lector lector123
+Content-Type: application/json
+
+{"name":"Química"}
+
+### 7. Mateixa operació amb administrador — 201 i Location
+POST {{baseUrl}}/api/v1/courses
+Authorization: Basic admin admin123
+Content-Type: application/json
+
+{"name":"Química"}
+
+### 8. Escriptura anònima — 401
+POST {{baseUrl}}/api/v1/courses
+Content-Type: application/json
+
+{"name":"Química"}
+
+### 9. Una petició anterior vàlida no autentica aquesta — 401
+# PAUSA DOCENT — Executar just després de la 4: esperam 401 i WWW-Authenticate.
+# Explicar STATELESS a SecurityConfig: no es recupera la identitat d'una sessió anterior.
+# Els cursos i els comptes continuen existint: estat del recurs i estat de sessió són diferents.
+# A UT4 compararem aquest resultat amb login, cookie de sessió i logout.
+GET {{baseUrl}}/api/v1/private/me
+
+### 10. L'ID de la ruta no substitueix l'autenticació — 401
+GET {{baseUrl}}/api/v1/students/1

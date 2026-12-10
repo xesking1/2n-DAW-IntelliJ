@@ -1,0 +1,36 @@
+# Professor: David Pons · CIFP Pau Casesnoves · ca-ES
+# Executa amb una arrencada nova: 21 llibres. Sense credencials.
+# No executis abans book_write.http ni book_pagination.http.
+
+### Pàgina 0: dos llibres, per ID ascendent
+GET http://localhost:8080/books/author/Robert%20C.%20Martin/page?page=0&size=2
+
+> {%
+    client.test("Pàgina 0: Clean Code i Clean Architecture", function () {
+        client.assert(response.status === 200, "S'espera 200");
+        client.assert(response.body.length === 2, "S'esperen dos llibres");
+        client.assert(response.body[0].title === "Clean Code", "Primer llibre incorrecte");
+        client.assert(response.body[1].title === "Clean Architecture", "Segon llibre incorrecte");
+    });
+%}
+
+### Pàgina 1: el llibre restant
+GET http://localhost:8080/books/author/Robert%20C.%20Martin/page?page=1&size=2
+
+> {%
+    client.test("Pàgina 1: Agile Software Development", function () {
+        client.assert(response.status === 200, "S'espera 200");
+        client.assert(response.body.length === 1, "S'espera un llibre");
+        client.assert(response.body[0].title === "Agile Software Development", "Llibre incorrecte");
+    });
+%}
+
+### Pàgina 2: buida
+GET http://localhost:8080/books/author/Robert%20C.%20Martin/page?page=2&size=2
+
+> {%
+    client.test("Pàgina 2: cap llibre", function () {
+        client.assert(response.status === 200, "S'espera 200");
+        client.assert(response.body.length === 0, "S'espera una llista buida");
+    });
+%}
